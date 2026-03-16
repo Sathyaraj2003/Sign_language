@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Sign Language Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #00e0ff;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            opacity: 0.85;
+            font-size: 17px;
+        }
+
+        .modules {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 40px 20px;
+            flex-wrap: wrap;
+        }
+
+        .module-card {
+            width: 320px;
+            padding: 30px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            transition: 0.4s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-12px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .module-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .module-card p {
+            font-size: 15px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: #00e0ff;
+            color: #0f2027;
+        }
+
+        .btn-primary:hover {
+            background: #00bcd4;
+            transform: scale(1.05);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            background: rgba(0,0,0,0.3);
+            margin-top: 40px;
+        }
+
+        @media(max-width: 768px) {
+            .modules {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>AI Sign Language System</h2>
+    <div class="nav-links">
+        <a href="/">Home</a>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Intelligent Communication Dashboard</h1>
+    <p>
+        Select a module to begin real-time bidirectional translation powered by Artificial Intelligence.
+    </p>
+</section>
+
+<section class="modules">
+
+    <div class="module-card">
+        <h3>Sign Language → Speech</h3>
+        <p>
+            Detect hand gestures in real-time using Deep Learning and convert them
+            into audible speech automatically.
+        </p>
+        <a href="/sign_to_speech" class="btn btn-primary">Launch Module</a>
+    </div>
+
+    <div class="module-card">
+        <h3>Speech → Sign Avatar</h3>
+        <p>
+            Convert spoken language into animated sign language using
+            intelligent avatar-based visualization.
+        </p>
+        <a href="/speech_to_sign" class="btn btn-primary">Launch Module</a>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 | Deep Learning Based Bidirectional Sign Language Translation System
+</footer>
+
+</body>
+</html>

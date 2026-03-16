@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Sign → Speech Module</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#1c92d2);
+background-size:400% 400%;
+animation:gradientBG 12s ease infinite;
+color:white;
+min-height:100vh;
+}
+
+@keyframes gradientBG{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+header{
+padding:20px 60px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header h2{
+font-weight:600;
+}
+
+header a{
+background:#00e0ff;
+color:#0f2027;
+padding:10px 20px;
+border-radius:30px;
+text-decoration:none;
+font-weight:600;
+transition:.3s;
+}
+
+header a:hover{
+background:#00bcd4;
+}
+
+.container{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:40px;
+padding:40px 60px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+border-radius:20px;
+padding:30px;
+box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+
+.video-box img{
+width:100%;
+border-radius:15px;
+border:3px solid #00e0ff;
+box-shadow:0 0 25px rgba(0,224,255,0.4);
+}
+
+.section-title{
+margin-bottom:10px;
+font-weight:600;
+font-size:18px;
+}
+
+.display-box{
+margin-top:10px;
+padding:15px;
+border-radius:10px;
+min-height:50px;
+font-size:18px;
+}
+
+.letter-box{
+background:rgba(255,193,7,0.15);
+border-left:5px solid #ffc107;
+}
+
+.word-box{
+background:rgba(0,224,255,0.15);
+border-left:5px solid #00e0ff;
+}
+
+.sentence-box{
+background:rgba(76,175,80,0.15);
+border-left:5px solid #4CAF50;
+min-height:80px;
+}
+
+.confidence-bar{
+margin-top:20px;
+height:12px;
+background:rgba(255,255,255,0.2);
+border-radius:10px;
+overflow:hidden;
+}
+
+.confidence-fill{
+height:100%;
+width:0%;
+background:#00e0ff;
+transition:width .5s ease;
+}
+
+.ai-status{
+margin-top:15px;
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.status-dot{
+width:12px;
+height:12px;
+background:#00ff6a;
+border-radius:50%;
+animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+0%{opacity:1;transform:scale(1);}
+50%{opacity:0.5;transform:scale(1.4);}
+100%{opacity:1;transform:scale(1);}
+}
+
+.reset-btn{
+margin-top:25px;
+padding:12px 30px;
+background:#ff5252;
+border:none;
+border-radius:30px;
+font-weight:600;
+cursor:pointer;
+transition:.3s;
+}
+
+.reset-btn:hover{
+transform:scale(1.05);
+background:#ff1744;
+}
+
+@media(max-width:900px){
+.container{
+grid-template-columns:1fr;
+padding:20px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>AI Sign → Speech System</h2>
+<a href="/dashboard">Back</a>
+</header>
+
+<div class="container">
+
+<div class="card video-box">
+<h3 class="section-title">Live Gesture Detection</h3>
+<img src="{{ url_for('video_feed') }}">
+</div>
+
+<div class="card">
+
+<h3 class="section-title">Detected Letter</h3>
+<div class="display-box letter-box" id="currentLetter">---</div>
+
+<h3 class="section-title">Current Word</h3>
+<div class="display-box word-box" id="currentWord">---</div>
+
+<h3 class="section-title">Recognized Sentence</h3>
+<div class="display-box sentence-box" id="sentence">---</div>
+
+<h3 class="section-title">Prediction Confidence</h3>
+<div class="confidence-bar">
+<div class="confidence-fill" id="confidenceFill"></div>
+</div>
+
+<div class="ai-status">
+<div class="status-dot"></div>
+<span>AI System Active • Auto Speech Enabled</span>
+</div>
+
+<button class="reset-btn" onclick="resetText()">Reset</button>
+
+</div>
+
+</div>
+
+<script>
+function updateText(){
+fetch("/get_text")
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("currentWord").innerText=data.current_word || "---";
+document.getElementById("sentence").innerText=data.sentence || "---";
+document.getElementById("confidenceFill").style.width=data.confidence+"%";
+
+if(data.current_word && data.current_word.length>0){
+let lastLetter=data.current_word.slice(-1);
+document.getElementById("currentLetter").innerText=lastLetter;
+}else{
+document.getElementById("currentLetter").innerText="---";
+}
+});
+}
+
+function resetText(){
+fetch("/reset_text")
+.then(()=>{
+document.getElementById("currentLetter").innerText="---";
+document.getElementById("currentWord").innerText="---";
+document.getElementById("sentence").innerText="---";
+document.getElementById("confidenceFill").style.width="0%";
+});
+}
+
+setInterval(updateText,500);
+</script>
+
+</body>
+</html>

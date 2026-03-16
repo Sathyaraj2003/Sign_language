@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Speech → Sign Language</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+    background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#1c92d2);
+    background-size:400% 400%;
+    animation:gradientBG 12s ease infinite;
+    color:white;
+    min-height:100vh;
+}
+
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+header{
+    padding:20px 60px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header a{
+    background:#00e0ff;
+    color:#0f2027;
+    padding:10px 20px;
+    border-radius:30px;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    padding:40px 60px;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+
+.mic-btn{
+    padding:15px 30px;
+    background:#00e0ff;
+    border:none;
+    border-radius:50px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.mic-btn:hover{transform:scale(1.05);}
+
+/* Recording Indicator */
+.recording-indicator{
+    display:none;
+    align-items:center;
+    gap:10px;
+    margin-top:15px;
+}
+
+.record-dot{
+    width:14px;
+    height:14px;
+    background:red;
+    border-radius:50%;
+    animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+    0%{opacity:1;transform:scale(1);}
+    50%{opacity:0.5;transform:scale(1.4);}
+    100%{opacity:1;transform:scale(1);}
+}
+
+/* Waveform */
+.waveform{
+    display:none;
+    margin-top:20px;
+    height:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+}
+
+.bar{
+    width:6px;
+    height:10px;
+    background:#00e0ff;
+    animation:wave 1s infinite ease-in-out;
+}
+
+.bar:nth-child(1){animation-delay:0s;}
+.bar:nth-child(2){animation-delay:0.1s;}
+.bar:nth-child(3){animation-delay:0.2s;}
+.bar:nth-child(4){animation-delay:0.3s;}
+.bar:nth-child(5){animation-delay:0.4s;}
+
+@keyframes wave{
+    0%,100%{height:10px;}
+    50%{height:35px;}
+}
+
+.textbox{
+    margin-top:20px;
+    padding:15px;
+    background:rgba(0,224,255,0.15);
+    border-left:5px solid #00e0ff;
+    border-radius:10px;
+    min-height:60px;
+}
+
+.translated-box{
+    margin-top:15px;
+    padding:15px;
+    background:rgba(76,175,80,0.15);
+    border-left:5px solid #4CAF50;
+    border-radius:10px;
+    min-height:60px;
+}
+
+.confidence-bar{
+    margin-top:20px;
+    height:12px;
+    background:rgba(255,255,255,0.2);
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.confidence-fill{
+    height:100%;
+    width:0%;
+    background:#00e0ff;
+    transition:width .5s ease;
+}
+
+.confidence-text{margin-top:8px;font-size:14px;}
+
+.avatar-display{text-align:center;}
+
+video{
+    width:350px;
+    border-radius:15px;
+    border:3px solid #00e0ff;
+    box-shadow:0 0 20px rgba(0,224,255,0.4);
+}
+
+@media(max-width:900px){
+    .container{grid-template-columns:1fr;padding:20px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>AI Speech → Sign Language Avatar</h2>
+<a href="/dashboard">Back</a>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Voice Input</h3>
+
+<button class="mic-btn" onclick="startListening()">🎤 Start Speaking</button>
+
+<div class="recording-indicator" id="recordIndicator">
+<div class="record-dot"></div>
+<span>Listening...</span>
+</div>
+
+<div class="waveform" id="waveform">
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+<div class="bar"></div>
+</div>
+
+<div class="textbox" id="recognizedText">
+Recognized Text Will Appear Here...
+</div>
+
+<div class="translated-box" id="translatedText">
+Translated Text...
+</div>
+
+<div class="confidence-bar">
+<div class="confidence-fill" id="confidenceFill"></div>
+</div>
+
+<div class="confidence-text" id="confidenceText">
+Confidence: 0%
+</div>
+
+</div>
+
+<div class="card avatar-display">
+<h3>Animated Sign Avatar</h3>
+<div id="videoContainer"></div>
+</div>
+
+</div>
+
+<script>
+function startListening(){
+if(!('webkitSpeechRecognition' in window)){
+alert("Speech recognition not supported.");
+return;
+}
+
+let recognition=new webkitSpeechRecognition();
+recognition.lang="en-US";
+recognition.start();
+
+document.getElementById("recordIndicator").style.display="flex";
+document.getElementById("waveform").style.display="flex";
+document.getElementById("recognizedText").innerText="Listening...";
+
+recognition.onresult=function(event){
+let text=event.results[0][0].transcript;
+document.getElementById("recognizedText").innerText=text;
+sendToBackend(text);
+};
+
+recognition.onend=function(){
+document.getElementById("recordIndicator").style.display="none";
+document.getElementById("waveform").style.display="none";
+};
+}
+
+function sendToBackend(text){
+fetch("/process_speech",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({text:text})
+})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("translatedText").innerText=data.words.join(" ");
+document.getElementById("confidenceFill").style.width=data.confidence+"%";
+document.getElementById("confidenceText").innerText="Confidence: "+data.confidence+"%";
+playSequential(data.words);
+});
+}
+
+function playSequential(words){
+const container=document.getElementById("videoContainer");
+container.innerHTML="";
+let index=0;
+
+function playNext(){
+if(index>=words.length)return;
+
+container.innerHTML="";
+let video=document.createElement("video");
+video.src="/static/assets/"+words[index]+".mp4";
+video.autoplay=true;
+
+video.onended=function(){
+index++;
+playNext();
+};
+
+container.appendChild(video);
+}
+
+playNext();
+}
+</script>
+
+</body>
+</html>
